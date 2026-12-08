@@ -60,7 +60,10 @@ plugin_build() {
     # The sources' licences, put together with their texts in this repository.
     licence_file="${root}/Licence.txt"
 
-    local -a cxx_flags=(-std=c++17 -O2 -I"${floppybridge_dir}/src")
+    # <cstdlib> included first in every file: FloppyBridge.cpp uses atoi, malloc and free without
+    # including it, and gets it through other headers with libstdc++ and on Linux, but not with
+    # libc++ on Windows (MSYS2's CLANG64 and CLANGARM64). REVIEW: send the include to Amiberry.
+    local -a cxx_flags=(-std=c++17 -O2 -include cstdlib -I"${floppybridge_dir}/src")
     local -a link_flags=() libs=()
     case "${os}" in
         Windows)
